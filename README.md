@@ -7,7 +7,7 @@ Dieses Projekt bietet die Möglichkeit, Reifendrucksensoren, die mit RTL_433 kom
 ⚠️ Hinweis:
 Das Projekt befindet sich aktuell in der Entwicklung.
 Derzeit besteht ein Bug, bei dem sich die Software für kurze Zeit bei der Aktualisierung aufhängt. Dieser Fehler korrigiert sich jedoch selbstständig nach einigen Minuten.
-
+(diese bug wurde behoben am 08.07.2026 und sollte in den Bugfix dateien behoben worden sein)
 # Benötigte Hardware
 RTL_433 USB-Stick
 Waveshare Display (Optional)
