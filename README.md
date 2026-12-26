@@ -1,39 +1,32 @@
-## RTL_433-Reifendruck
+# RTL_433-Reifendruck
 
-RTL_433 zum Auslesen des Reifendrucks
+Reifendrucksensoren über RTL_433 auslesen und Druck/Temperatur auf einer Webseite darstellen.
+Getestete historische Hardware: Raspberry Pi 3B+, RTL_433 USB-Empfänger, optional Waveshare-Display.
 
-Dieses Projekt bietet die Möglichkeit, Reifendrucksensoren, die mit RTL_433 kommunizieren, auszulesen und die Werte auf einer Webseite anzuzeigen.
+## Empfohlener Stand
 
-⚠️ Hinweis:
-Das Projekt befindet sich aktuell in der Entwicklung.
-Derzeit besteht ein Bug, bei dem sich die Software für kurze Zeit bei der Aktualisierung aufhängt. Dieser Fehler korrigiert sich jedoch selbstständig nach einigen Minuten.
-(diese bug wurde behoben am 08.07.2026 und sollte in den Bugfix dateien behoben worden sein)
-# Benötigte Hardware
-RTL_433 USB-Stick
-Waveshare Display (Optional)
-Raspberry Pi 3B+ (getestet)
+Seit dem Bugfix vom 08.07.2026 sollen `get_data_fixed.php` und `Reifendruck_fixed.php`
+verwendet werden. Die drei bekannten Einstiegsseiten (`Reifendruck.html`,
+`Reifendruck.php`, `ReidendruckDSP.html`) sind seit 26.12.2026 auf diesen
+robusten Abruf umgestellt. Die ungewöhnliche Schreibweise des Display-Dateinamens
+bleibt für bestehende Links erhalten. Die ursprüngliche `get_data.php` ist
+nur eine Altversion; nicht mehr für neue Installationen verwenden.
 
-# Externe Software
-RTL_433: Zum Auslesen der Sensoren = https://github.com/merbanan/rtl_433
-Waveshare Software: Für das jeweilige Display; erhältlich auf der Waveshare-Webseite
-Apache2: Webserver für die Webseite Installation =  sudo apt install apache2
-mc: Rechteverwaltung installation = sudo apt install mc
+## Installation
 
-# Konfiguration der get_data.php und Reifendruck.html
-In der Datei get_data.php müssen die einzelnen IDs der Reifendrucksensoren eingetragen werden, z. B.:
+1. RTL_433 ([offizielles Projekt](https://github.com/merbanan/rtl_433)), Apache2 und PHP einrichten.
+2. In `get_data_fixed.php` die vier Platzhalter HIER_ID_VL/VR/HL/HR durch die eigenen Sensor-IDs ersetzen.
+3. `Auto.jpg`, `get_data_fixed.php`, `Reifendruck_fixed.php` und die gewünschte Einstiegsseite nach /var/www/html kopieren.
+4. Rechte für den SDR-Empfänger und ggf. eine eng begrenzte sudo-Freigabe für den konkreten Messbefehl prüfen. Keine pauschale sudo-Freigabe für den Webserver einrichten.
+5. Die Seite über den Raspberry Pi öffnen; die Webdateien müssen im gleichen Verzeichnis liegen.
 
-Vorn Links
-Vorn Rechts
-Hinten Links
-Hinten Rechts
+Die Messung verwendet eine Lock-Datei und einen Cache. Der Browser startet keine zweite
+Messung während einer laufenden Anfrage; die Anzeige wird etwa alle 35 Sekunden aktualisiert.
+Bei Fehlern können alte Messwerte stehen bleiben. Status und Messzeit beachten, Reifendruck
+nicht ausschließlich anhand dieser Anzeige beurteilen. Sie ersetzt kein Fahrzeug-TPMS.
 
-in der Reifendruck.html muss die Ip_Addresse des Raspis eingetragen werden an der Erkentlichen stelle IP-ADDRESSE
-# Webseitendateien
+## Prüfung und Grenzen
 
-ReifendruckDSP.html:
-Diese Webseite ist für Displays (Waveshare) optimiert.
-Reifendruck.html:
-Diese Seite verfügt über einen Zeitblock, der anzeigt, wann die nächste Aktualisierung erfolgt.
-
-# Kopieren 
-Alle Dateien müssen nach der einrichtung in den ordner var/www/html Kopert werden. Dann können diese mit der Ip_Adresse des Pi's aifgerufen werden, zb http://HIER-IP-ADDRESSE:80/Reifendruck.html oder http://HIER-IP-ADDRESSE/ReifendruckDSP.html
+Die JavaScript-Syntax der drei Einstiege wurde am 26.12.2026 geprüft. Die vorhandene
+PHP-Messlogik wurde nicht verändert; PHP-Laufzeit und SDR-Hardware waren nicht verfügbar.
+Vor Einsatz die Sensorwerte und Fehler-/Cache-Anzeige am Raspberry Pi testen.

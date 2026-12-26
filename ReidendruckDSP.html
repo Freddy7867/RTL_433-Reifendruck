@@ -67,52 +67,63 @@
     <div class="data-container HL" id="HL-container">Suche Daten</div>
     <div class="data-container HR" id="HR-container">Suche Daten</div>
 
-    <script>
-        var previousData = {
-            'VL': document.getElementById('VL-container').innerHTML,
-            'VR': document.getElementById('VR-container').innerHTML,
-            'HL': document.getElementById('HL-container').innerHTML,
-            'HR': document.getElementById('HR-container').innerHTML
-        };
+    <div id="status" role="status" style="position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:12px">Starte...</div>
+<script>
+        const containers = ['VL', 'VR', 'HL', 'HR'];
+        const statusEl = document.getElementById('status');
+        let requestRunning = false;
+        let controller = null;
 
-        // Funktion, die die Daten aktualisiert
-        function updateData() {
-            var xhr = new XMLHttpRequest();
-            xhr.open('GET', 'get_data.php', true); // get_data.php ist der Dateiname des PHP-Skripts
-            xhr.onload = function () {
-                if (xhr.status === 200) {
-                    var responseData = JSON.parse(xhr.responseText);
-                    if (!isEqual(previousData, responseData)) { // schauen, ob sich die Daten geändert haben
-                        updateContainers(responseData);
-                        previousData = responseData;
-                    }
-                }
-            };
-            xhr.send();
+        function setStatus(text) {
+            statusEl.textContent = text;
         }
 
-        // Aktualisieren der Container
         function updateContainers(data) {
-            var containers = ['VL', 'VR', 'HL', 'HR'];
-            containers.forEach(function (containerId) {
-                var container = document.getElementById(containerId + '-container');
-                if (data[containerId].length > 0) {
-                    var newData = data[containerId][0]; // Nur den ersten Wert verwenden
-                    container.innerHTML = newData; // Container mit neuen Daten aktualisieren
+            containers.forEach((id) => {
+                const el = document.getElementById(id + '-container');
+                if (data && data[id] && data[id].length > 0) {
+                    el.innerHTML = data[id][0];
                 }
             });
         }
 
-        // Funktion ob zwei Objekte gleich sind
-        function isEqual(obj1, obj2) {
-            return JSON.stringify(obj1) === JSON.stringify(obj2);
+        async function updateData() {
+            if (requestRunning) {
+                return; // keine überlappenden Requests
+            }
+
+            requestRunning = true;
+            controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 45000);
+
+            try {
+                setStatus('Aktualisiere...');
+                const response = await fetch('get_data_fixed.php?ts=' + Date.now(), {
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+
+                const payload = await response.json();
+                const data = payload.data || payload; // Fallback, falls alter Endpoint genutzt wird
+                updateContainers(data);
+
+                const time = new Date((payload.updated_at || Date.now() / 1000) * 1000).toLocaleTimeString('de-DE');
+                setStatus((payload.cached ? 'Cache' : 'Live') + ' · ' + time);
+            } catch (error) {
+                setStatus('Keine neuen Daten, alte Werte bleiben stehen');
+            } finally {
+                clearTimeout(timeout);
+                requestRunning = false;
+            }
         }
 
-        // Daten alle 10 Sekunden aktualisieren
-        setInterval(updateData, 10000);
-
-        // Initialdaten laden
         updateData();
+        // rtl_433 läuft 30 Sekunden. Daher nicht alle 10 Sekunden neu starten.
+        setInterval(updateData, 35000);
     </script>
 </body>
 </html>
